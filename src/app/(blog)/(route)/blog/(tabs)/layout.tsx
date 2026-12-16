@@ -11,7 +11,10 @@ import {
 } from "../../../_components";
 
 const getTagsData = async () => {
-  const res = await fetch(`${env.SITE_URL}/api/tags`, {});
+  // Next 15부터 fetch 기본값이 no-store 이므로 기존(14) 동작 유지를 위해 명시
+  const res = await fetch(`${env.SITE_URL}/api/tags`, {
+    cache: "force-cache",
+  });
 
   if (!res.ok) {
     throw new Error("Failed to fetch data");

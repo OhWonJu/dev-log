@@ -9,8 +9,10 @@ import {
 } from "framer-motion";
 import { ReactNode, useEffect } from "react";
 
+type MotionTag = keyof typeof motion & keyof React.JSX.IntrinsicElements;
+
 interface AnimateBoxProps extends AnimationProps, MotionProps {
-  as?: keyof JSX.IntrinsicElements;
+  as?: MotionTag;
   className?: string;
   motionValue?: MotionValue<number>;
   useTransition?: boolean;
@@ -25,7 +27,8 @@ const AnimatedBox = ({
   children,
   ...props
 }: AnimateBoxProps) => {
-  const Container = motion[as as keyof typeof motion];
+  // 태그별 motion 컴포넌트 유니온 타입이 너무 커져 TS 가 계산하지 못하므로 div 타입으로 고정
+  const Container = motion[as] as typeof motion.div;
 
   const controls = useAnimationControls();
 

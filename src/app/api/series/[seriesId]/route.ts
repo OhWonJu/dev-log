@@ -4,14 +4,14 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { seriesId: string } }
+  { params }: { params: Promise<{ seriesId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
 
     const { documentId } = await req.json();
 
-    const seriesId = params.seriesId;
+    const { seriesId } = await params;
 
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });
     if (!seriesId)
@@ -74,12 +74,12 @@ export async function PATCH(
 
 export async function GET(
   req: Request,
-  { params }: { params: { seriesId: string } }
+  { params }: { params: Promise<{ seriesId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
 
-    const seriesId = params.seriesId;
+    const { seriesId } = await params;
 
     if (!seriesId)
       return new NextResponse("Series ID missing", { status: 400 });

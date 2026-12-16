@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useBlogTab } from "@/store/useBlogTab";
 
 interface BlogTabViewWrapperProps {
-  tabViews: JSX.Element[];
+  tabViews: React.ReactElement[];
   className?: string;
   style?: object;
 }

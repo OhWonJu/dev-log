@@ -13,8 +13,8 @@ import {
   PartialBlock,
   defaultBlockSpecs,
   filterSuggestionItems,
-  locales,
 } from "@blocknote/core";
+import { ko } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 
 import "@blocknote/mantine/style.css";
@@ -74,7 +74,7 @@ const Editor = ({
     initialContent: initialContent
       ? (JSON.parse(initialContent) as PartialBlock[])
       : undefined,
-    dictionary: locales.ko,
+    dictionary: ko,
     // uploadFile: handleUpload,
   });
 

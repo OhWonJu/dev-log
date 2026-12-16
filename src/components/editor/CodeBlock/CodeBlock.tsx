@@ -18,6 +18,19 @@ export const codeBlockBlockTypes = [
   { title: "Shell", value: "shell" },
 ] as const;
 
+// @uiw/codemirror-extensions-langs 4.23+ 부터 langs 키가 확장자 기반으로 변경됨
+// 저장된 블록 데이터(type 값)는 그대로 두고 여기서 매핑
+const LANG_KEY_MAP: Record<string, keyof typeof langs> = {
+  javascript: "js",
+  jsx: "jsx",
+  typescript: "ts",
+  tsx: "tsx",
+  shell: "sh",
+};
+
+const getLangExtension = (type?: string) =>
+  langs[LANG_KEY_MAP[type ?? "tsx"] ?? "tsx"]();
+
 const CodeBlock = createReactBlockSpec(
   {
     type: "procode",
@@ -62,8 +75,7 @@ const CodeBlock = createReactBlockSpec(
               resize: "vertical",
               whiteSpace: "pre-wrap",
             }}
-            //@ts-ignore
-            extensions={[langs[type ? type : "tsx"]()]}
+            extensions={[getLangExtension(type)]}
             value={data}
             theme={vscodeDark}
             width="100%"

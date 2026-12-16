@@ -3,9 +3,9 @@ import { revalidateTag } from "next/cache";
 
 export async function PUT(
   req: Request,
-  { params }: { params: { documentId: string } }
+  { params }: { params: Promise<{ documentId: string }> }
 ) {
-  const documentId = params.documentId;
+  const { documentId } = await params;
 
   try {
     revalidateTag(documentId);

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { CSSProperties, ReactNode } from "react";
+import React, { ReactNode } from "react";
 
-import { AnimatePresence, animate, motion } from "framer-motion";
+import { AnimatePresence, MotionStyle, motion } from "framer-motion";
 
 interface StepViewProps {
   focusedStep: number;
@@ -11,7 +11,7 @@ interface StepViewProps {
   direction?: "horizontal" | "vertical";
   duration?: number;
   stepViews: ReactNode[];
-  style?: CSSProperties;
+  style?: MotionStyle;
 }
 
 /**

@@ -14,7 +14,7 @@ export type NextApiResponseServerIO = NextApiResponse & {
 export type IndexMap = {
   id: string;
   content: string;
-  level: 2 | 3 | 1;
+  level: 1 | 2 | 3 | 4 | 5 | 6;
 };
 
 export type DocumentWithTagsWithSeries = Document & {

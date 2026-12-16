@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useRef, ElementRef, useEffect, useState } from "react";
+import { Fragment, useRef, useEffect, useState } from "react";
 import { Message } from "@prisma/client";
 import { Loader2, ServerCrash } from "lucide-react";
 import { format } from "date-fns";
@@ -43,8 +43,8 @@ const ChatMessages = ({
   const { auth } = useAuthStore();
   const [chatCode] = useSessionStorage("chat-code", "");
 
-  const chatRef = useRef<ElementRef<"div">>(null);
-  const bottomRef = useRef<ElementRef<"div">>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   const updateOMTCheck = useRef<number>(0);
   const [optimisticChat, setOptimisticChat] = useState<
@@ -131,7 +131,7 @@ const ChatMessages = ({
           item.content === errorItems[i].values.content &&
           item.createdAt.getTime() ===
             errorItems[i].values.createdAt.getTime() &&
-          !item.isError
+          !item.isError,
       );
 
       if (errorItemIndex > -1 && !newOMT[errorItemIndex].isError) {
@@ -180,7 +180,7 @@ const ChatMessages = ({
         (item) =>
           item.createdAt.getTime() ===
             new Date(newChatItem.createdAt).getTime() ||
-          item.content === newChatItem.content
+          item.content === newChatItem.content,
       );
 
       if (index) {

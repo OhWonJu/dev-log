@@ -5,10 +5,10 @@ import { checkAdmin } from "@/lib/checkAdmin";
 
 export async function GET(
   req: Request,
-  { params }: { params: { chatId: string } }
+  { params }: { params: Promise<{ chatId: string }> }
 ) {
   try {
-    const chatCode = params.chatId;
+    const { chatId: chatCode } = await params;
 
     if (!chatCode)
       return new NextResponse("Chat code missing", { status: 400 });
@@ -27,13 +27,13 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { chatId: string } }
+  { params }: { params: Promise<{ chatId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
     const { isActive } = await req.json();
 
-    const chatId = params.chatId;
+    const { chatId } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });
@@ -57,19 +57,16 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { chatId: string } }
+  { params }: { params: Promise<{ chatId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
 
-    const chatId = params.chatId;
+    const { chatId } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });
     if (!chatId) return new NextResponse("Chat ID missing", { status: 400 });
-
-    if (!params.chatId)
-      return new NextResponse("Chat ID missing", { status: 400 });
 
     const conversation = await db.conversation.delete({
       where: {

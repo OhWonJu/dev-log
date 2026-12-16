@@ -1,14 +1,20 @@
 import qs from "query-string";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
+import { Message } from "@prisma/client";
 
 import { useSocket } from "@/components/providers/SocketProvider";
+
+export interface ChatMessagesPage {
+  items: Message[];
+  nextCursor: string | null;
+}
 
 interface ChatQueryProps {
   queryKey: string;
   apiUrl: string;
   paramKey: "chatId";
   paramValue: string;
-  initPageParam?: any;
+  initPageParam?: string;
 }
 
 const useChatQuery = ({
@@ -20,7 +26,11 @@ const useChatQuery = ({
 }: ChatQueryProps) => {
   const { isConnected } = useSocket();
 
-  const fetchMessages = async ({ pageParam = undefined }) => {
+  const fetchMessages = async ({
+    pageParam,
+  }: {
+    pageParam: string | undefined;
+  }): Promise<ChatMessagesPage> => {
     const url = qs.stringifyUrl(
       {
         url: apiUrl,
@@ -43,11 +53,17 @@ const useChatQuery = ({
     isFetchingNextPage,
     status,
     isLoading,
-  } = useInfiniteQuery({
+  } = useInfiniteQuery<
+    ChatMessagesPage,
+    Error,
+    InfiniteData<ChatMessagesPage, string | undefined>,
+    string[],
+    string | undefined
+  >({
     queryKey: [queryKey],
     queryFn: fetchMessages,
-    getNextPageParam: (lastPage) => lastPage?.nextCursor,
-    initialPageParam: initPageParam ? initPageParam : undefined,
+    getNextPageParam: (lastPage) => lastPage?.nextCursor ?? undefined,
+    initialPageParam: initPageParam as string | undefined,
     refetchInterval: isConnected ? false : 1000, // web socket 연결 여부에 따라 polling 정책 사용
   });
 

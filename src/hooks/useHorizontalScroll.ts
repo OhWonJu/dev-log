@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 export const useHorizontalScroll = (
-  ref: React.RefObject<HTMLElement>,
+  ref: React.RefObject<HTMLElement | null>,
   sensitive: number = 10
 ) => {
   const frame = useRef(0);

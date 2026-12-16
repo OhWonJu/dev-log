@@ -1,134 +1,69 @@
 "use client";
 
 import {
-  defaultProps,
   BlockNoteEditor,
   FileBlockConfig,
+  imageBlockConfig,
   imageParse,
   insertOrUpdateBlock,
 } from "@blocknote/core";
 import {
-  AddFileButton,
-  DefaultFilePreview,
   FigureWithCaption,
-  FileAndCaptionWrapper,
   LinkWithCaption,
   ReactCustomBlockRenderProps,
-  ResizeHandlesWrapper,
+  ResizableFileBlockWrapper,
   createReactBlockSpec,
   useResolveUrl,
 } from "@blocknote/react";
 import { ImageIcon } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
 import { RiImage2Fill } from "react-icons/ri";
 
-export declare const imageBlockConfig: {
-  type: "nextImage";
-  propSchema: {
-    textAlignment: {
-      default: "left";
-      values: readonly ["left", "center", "right", "justify"];
-    };
-    backgroundColor: {
-      default: "default";
-    };
-    name: {
-      default: "";
-    };
-    url: {
-      default: "";
-    };
-    caption: {
-      default: "";
-    };
-    showPreview: {
-      default: true;
-    };
-    previewWidth: {
-      default: number;
-    };
-  };
-  content: "none";
-  isFileBlock: true;
-  fileBlockAcceptMimeTypes: string[];
-};
+const BLUR_DATA_URL =
+  "data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
-const NextImageBlockConfig: typeof imageBlockConfig = {
-  type: "nextImage",
-  propSchema: {
-    textAlignment: defaultProps.textAlignment,
-    backgroundColor: {
-      default: "default",
-    },
-    name: {
-      default: "",
-    },
-    url: {
-      default: "",
-    },
-    caption: {
-      default: "",
-    },
-    showPreview: {
-      default: true,
-    },
-    previewWidth: {
-      default: 0 as number,
-    },
-  },
-  content: "none",
-  isFileBlock: true,
-  fileBlockAcceptMimeTypes: [] as string[],
-};
+// 기본 image 블록과 동일한 props 스키마를 쓰고 type 만 nextImage 로 분리
+const NextImageBlockConfig = {
+  ...imageBlockConfig,
+  type: "nextImage" as const,
+} satisfies FileBlockConfig;
 
-export const ImagePreview = (
-  props: Omit<
-    ReactCustomBlockRenderProps<FileBlockConfig, any, any>,
-    "contentRef"
-  >
-) => {
-  const [width, setWidth] = useState<number>(
-    props.block.props.previewWidth === 0
-      ? props.editor.domElement.firstElementChild!.clientWidth
-      : Math.min(
-          props.block.props.previewWidth!,
-          props.editor.domElement.firstElementChild!.clientWidth
-        )
-  );
+type NextImageRenderProps = Omit<
+  ReactCustomBlockRenderProps<typeof NextImageBlockConfig, any, any>,
+  "contentRef"
+>;
 
+export const ImagePreview = (props: NextImageRenderProps) => {
   const resolved = useResolveUrl(props.block.props.url!);
 
-  if (resolved.loadingState === "loading") {
-    return null;
-  }
+  // previewWidth 가 없으면(예전 데이터의 0 포함) 에디터 너비에 맞춤
+  const width = props.block.props.previewWidth
+    ? "100%"
+    : props.editor.domElement?.firstElementChild?.clientWidth ?? "100%";
 
   return (
-    <ResizeHandlesWrapper {...props} width={width} setWidth={setWidth}>
-      <Image
-        className="bn-visual-media"
-        src={resolved.downloadUrl!}
-        alt={props.block.props.caption || "BlockNote Next Image"}
-        priority
-        placeholder="blur"
-        blurDataURL="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-        contentEditable={false}
-        draggable={false}
-        width={0}
-        height={0}
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        style={{ width, height: "auto" }}
-      />
-    </ResizeHandlesWrapper>
+    <Image
+      className="bn-visual-media"
+      src={
+        resolved.loadingState === "loading"
+          ? props.block.props.url
+          : resolved.downloadUrl!
+      }
+      alt={props.block.props.caption || "BlockNote Next Image"}
+      priority
+      placeholder="blur"
+      blurDataURL={BLUR_DATA_URL}
+      contentEditable={false}
+      draggable={false}
+      width={0}
+      height={0}
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+      style={{ width, height: "auto" }}
+    />
   );
 };
 
-export const ImageToExternalHTML = (
-  props: Omit<
-    ReactCustomBlockRenderProps<typeof NextImageBlockConfig, any, any>,
-    "contentRef"
-  >
-) => {
+export const ImageToExternalHTML = (props: NextImageRenderProps) => {
   if (!props.block.props.url) {
     return <p>Add image</p>;
   }
@@ -144,7 +79,7 @@ export const ImageToExternalHTML = (
       }
       priority
       placeholder="blur"
-      blurDataURL="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+      blurDataURL={BLUR_DATA_URL}
       contentEditable={false}
       draggable={false}
       width={0}
@@ -174,48 +109,17 @@ export const ImageToExternalHTML = (
 };
 
 export const NextImageBlock = createReactBlockSpec(NextImageBlockConfig, {
-  render: (props) => {
-    return (
-      <div className={"bn-file-block-content-wrapper"}>
-        {props.block.props.url === "" ? (
-          <AddFileButton
-            {...props}
-            editor={props.editor as any}
-            buttonText={
-              props.editor.dictionary.file_blocks.image.add_button_text
-            }
-            buttonIcon={<RiImage2Fill size={24} />}
-          />
-        ) : !props.block.props.showPreview ? (
-          <FileAndCaptionWrapper
-            block={props.block}
-            editor={props.editor as any}
-          >
-            <DefaultFilePreview
-              block={props.block}
-              editor={props.editor as any}
-            />
-          </FileAndCaptionWrapper>
-        ) : (
-          <FileAndCaptionWrapper
-            block={props.block}
-            editor={props.editor as any}
-          >
-            <ImagePreview block={props.block} editor={props.editor as any} />
-          </FileAndCaptionWrapper>
-        )}
-      </div>
-    );
-  },
+  render: (props) => (
+    <ResizableFileBlockWrapper
+      {...(props as any)}
+      buttonIcon={<RiImage2Fill size={24} />}
+    >
+      <ImagePreview {...props} />
+    </ResizableFileBlockWrapper>
+  ),
   parse: imageParse,
   toExternalHTML: (props) => <ImageToExternalHTML {...props} />,
 });
-
-export const parseImageElement = (imageElement: HTMLImageElement) => {
-  const url = imageElement.src || undefined;
-  const previewWidth = imageElement.width || undefined;
-  return { url, previewWidth };
-};
 
 export const insertNextImage = (editor: BlockNoteEditor) => ({
   title: "Next Image",

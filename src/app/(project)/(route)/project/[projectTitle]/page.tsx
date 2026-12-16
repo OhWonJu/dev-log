@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import { ProjectSection } from "@/app/(project)/_components";
 
 interface ProjectTitlePageProps {
-  params: { projectTitle: string };
+  params: Promise<{ projectTitle: string }>;
 }
 
 const getProjectData = async (projectTitle: string) => {
@@ -23,7 +23,7 @@ export async function generateMetadata(
   { params }: ProjectTitlePageProps,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
-  const title = params.projectTitle;
+  const { projectTitle: title } = await params;
 
   const project = (await getProjectData(title)) as Project;
 
@@ -46,7 +46,8 @@ export async function generateMetadata(
 }
 
 const ProjectTitlePage = async ({ params }: ProjectTitlePageProps) => {
-  const projectData = (await getProjectData(params.projectTitle)) as Project;
+  const { projectTitle } = await params;
+  const projectData = (await getProjectData(projectTitle)) as Project;
 
   if (!projectData) return <div>Project Not Found.</div>;
 

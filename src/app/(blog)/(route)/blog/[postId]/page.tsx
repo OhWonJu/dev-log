@@ -9,9 +9,9 @@ import { PostSection } from "@/app/(blog)/_components";
 export const dynamic = "force-static";
 
 interface PostIdPageProps {
-  params: {
+  params: Promise<{
     postId: string;
-  };
+  }>;
 }
 
 const getPostData = async (postId: string) => {
@@ -31,7 +31,7 @@ const getPostData = async (postId: string) => {
 export async function generateMetadata({
   params,
 }: PostIdPageProps): Promise<Metadata> {
-  const id = params.postId;
+  const { postId: id } = await params;
 
   const post = (await getPostData(id)) as DocumentWithTagsWithSeries;
 
@@ -52,9 +52,8 @@ export async function generateMetadata({
 }
 
 const PostIdPage = async ({ params }: PostIdPageProps) => {
-  const postData = (await getPostData(
-    params.postId
-  )) as DocumentWithTagsWithSeries;
+  const { postId } = await params;
+  const postData = (await getPostData(postId)) as DocumentWithTagsWithSeries;
 
   if (!postData) return <div>Post Not Found.</div>;
 

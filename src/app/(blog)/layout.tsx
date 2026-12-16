@@ -8,12 +8,7 @@ export const metadata: Metadata = {
   description: "Dev Recipes",
 };
 
-const BlogLayout = ({
-  children,
-}: {
-  children: React.ReactNode;
-  tabs: React.ReactNode;
-}) => {
+const BlogLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex h-full" style={{ paddingTop: NAV_HEIGHT }}>
       <SearchCommand />

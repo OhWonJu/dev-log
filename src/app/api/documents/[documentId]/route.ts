@@ -9,11 +9,11 @@ import { processTags } from "@/lib/utils";
 
 export async function GET(
   req: Request,
-  { params }: { params: { documentId: string } }
+  { params }: { params: Promise<{ documentId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
-    const documentId = params.documentId;
+    const { documentId } = await params;
 
     if (!documentId)
       return new NextResponse("Document ID missing", { status: 400 });
@@ -43,7 +43,7 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { documentId: string } }
+  { params }: { params: Promise<{ documentId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
@@ -60,7 +60,7 @@ export async function PATCH(
       seriesId,
     } = await req.json();
 
-    const documentId = params.documentId;
+    const { documentId } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });
@@ -156,12 +156,12 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { documentId: string } }
+  { params }: { params: Promise<{ documentId: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
 
-    const documentId = params.documentId;
+    const { documentId } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });

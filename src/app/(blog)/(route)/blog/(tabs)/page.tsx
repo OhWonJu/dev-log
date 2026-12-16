@@ -6,17 +6,9 @@ import qs from "query-string";
 import { getQueryClient } from "@/lib/getQueryClient";
 import { env } from "@/lib/env";
 
-import LoadingPage from "./loading";
+import BlogTabViewWrapper from "./BlogTabViewClient";
 
 // export const dynamic = "force-dynamic";
-
-const BlogTabViewWrapper = dynamicImport(
-  () => import("../../../_components/BlogTabViewWrapper"),
-  {
-    ssr: false,
-    loading: () => <LoadingPage />,
-  }
-);
 
 const RecipesSection = dynamicImport(
   () => import("../../../_components/RecipesSection")

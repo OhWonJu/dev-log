@@ -6,10 +6,10 @@ import { processTags } from "@/lib/utils";
 
 export async function GET(
   req: Request,
-  { params }: { params: { projectTitle: string } }
+  { params }: { params: Promise<{ projectTitle: string }> }
 ) {
   try {
-    const projectTitle = params.projectTitle;
+    const { projectTitle } = await params;
 
     if (!projectTitle)
       return new NextResponse("Project Title missing", { status: 400 });
@@ -31,7 +31,7 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { projectTitle: string } }
+  { params }: { params: Promise<{ projectTitle: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
@@ -39,7 +39,7 @@ export async function PATCH(
     const { title, description, images, period, headCount, stacks, content } =
       await req.json();
 
-    const projectTitle = params.projectTitle;
+    const { projectTitle } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });
@@ -70,12 +70,12 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { projectTitle: string } }
+  { params }: { params: Promise<{ projectTitle: string }> }
 ) {
   try {
     const isAdmin = await checkAdmin();
 
-    const projectTitle = params.projectTitle;
+    const { projectTitle } = await params;
 
     // guard
     if (!isAdmin) return new NextResponse("Unauthorized", { status: 401 });

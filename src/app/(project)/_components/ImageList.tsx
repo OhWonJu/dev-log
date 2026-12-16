@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Carousel from "nuka-carousel";
+import { Carousel, type SlideHandle } from "nuka-carousel";
 import throttle from "lodash.throttle";
 import { ChevronDown, X } from "lucide-react";
 
@@ -27,6 +27,13 @@ const ImageList = ({
 
   const [slideIdx, setSlideIdx] = useState<number>(0);
   const [scrolled, setScrolled] = useState<boolean>(false);
+
+  // nuka-carousel v8 은 slideIndex prop 이 없어 ref 로 페이지를 이동
+  const carouselRef = useRef<SlideHandle>(null);
+
+  useEffect(() => {
+    carouselRef.current?.goToPage(slideIdx);
+  }, [slideIdx]);
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement, UIEvent>) => {
     if (event.currentTarget.scrollTop > 0) {
@@ -68,14 +75,14 @@ const ImageList = ({
       {/* CAROUSEL */}
       <div className="relative w-full sm:max-w-[600px] sm:max-h-[600px] mx-auto xmd:w-[50%]">
         <Carousel
-          withoutControls={true}
-          slideIndex={slideIdx}
+          ref={carouselRef}
+          scrollDistance="slide"
           beforeSlide={(_, v) => setSlideIdx(v)}
         >
           {value?.map((url) => (
             <div
               key={url}
-              className="relative h-full aspect-square overflow-hidden "
+              className="relative w-full min-w-full shrink-0 aspect-square overflow-hidden"
               style={{ backgroundImage: `url(${url})` }}
             >
               <div className="absolute w-full h-full bg-primary-foreground backdrop-blur-xl" />

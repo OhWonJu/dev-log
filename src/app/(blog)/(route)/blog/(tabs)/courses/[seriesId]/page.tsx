@@ -6,9 +6,9 @@ import { env } from "@/lib/env";
 import { Card } from "@/app/(blog)/_components";
 
 interface PostIdPageProps {
-  params: {
+  params: Promise<{
     seriesId: string;
-  };
+  }>;
 }
 
 const getSeriesData = async (seriesId: string) => {
@@ -24,9 +24,8 @@ const getSeriesData = async (seriesId: string) => {
 };
 
 const SeriesIdPage = async ({ params }: PostIdPageProps) => {
-  const seriesData = (await getSeriesData(
-    params.seriesId
-  )) as SeriesWithDocuments;
+  const { seriesId } = await params;
+  const seriesData = (await getSeriesData(seriesId)) as SeriesWithDocuments;
 
   if (!seriesData) return <div>Course Not Found.</div>;
 

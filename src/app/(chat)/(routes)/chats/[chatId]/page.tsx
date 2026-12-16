@@ -3,15 +3,16 @@ import { db } from "@/lib/db";
 import { ChatInput, ChatMessages } from "@/components/chat";
 
 interface ChatIdPageProps {
-  params: {
+  params: Promise<{
     chatId: string;
-  };
+  }>;
 }
 
 const ChatIdPage = async ({ params }: ChatIdPageProps) => {
+  const { chatId } = await params;
   const chat = await db.conversation.findFirst({
     where: {
-      id: params.chatId,
+      id: chatId,
     },
   });
 
